@@ -1,0 +1,6 @@
+# Rename to CODEOWNERS after the project owner and reviewers are known.
+# Example:
+# * @YOUR_GITHUB_HANDLE
+# /incidents/ @YOUR_GITHUB_HANDLE
+# /scripts/ @YOUR_GITHUB_HANDLE
+# /.github/ @YOUR_GITHUB_HANDLE

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "id": "entra-conditional-access-block",
+  "title": "Unexpected Conditional Access sign-in block",
+  "track": "Entra ID & Security",
+  "level": "Intermediate",
+  "reviewedOn": "2026-11-05",
+  "summary": "Use actual sign-in event results to distinguish enforced CA policies, device compliance, and non-policy failures.",
+  "prerequisites": [
+    "A safely sanitized failed sign-in time, app/resource and correlation ID",
+    "Reports Reader or equivalent role to view relevant sign-in details"
+  ],
+  "sourceDocs": [
+    "https://learn.microsoft.com/en-us/entra/identity/conditional-access/troubleshoot-conditional-access",
+    "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details"
+  ],
+  "startNode": "log",
+  "nodes": {
+    "log": {
+      "type": "question",
+      "title": "Can you find the exact failed sign-in event?",
+      "prompt": "Use time, correlation ID, user and resource; avoid inferring from a screenshot alone.",
+      "safeCheck": "Entra admin center → Sign-in logs → specific event → Conditional Access and Authentication Details.",
+      "options": [
+        {
+          "label": "Yes, an enforced policy shows Failure",
+          "next": "policy",
+          "reason": "An enforced Conditional Access grant control or block likely affected this event."
+        },
+        {
+          "label": "Event found, but no policy failure is shown",
+          "next": "nonpolicy",
+          "reason": "Do not blame Conditional Access without evidence of an enforced policy failure."
+        },
+        {
+          "label": "No matching event or no log permissions",
+          "next": "missing",
+          "reason": "Capture the correlation ID and arrange appropriate read-only log access."
+        }
+      ]
+    },
+    "policy": {
+      "type": "question",
+      "title": "Which policy control failed?",
+      "prompt": "Open the exact policy evaluation and resource/device details.",
+      "safeCheck": "Read Conditional Access tab, device compliance, applied policy state, and authentication details; do not disable policy.",
+      "options": [
+        {
+          "label": "Device not compliant / not joined",
+          "next": "device",
+          "reason": "The stated grant control is not met for the device used."
+        },
+        {
+          "label": "MFA or authentication-strength requirement unmet",
+          "next": "auth",
+          "reason": "Authentication-method or claim requirements appear unmet."
+        },
+        {
+          "label": "Policy evaluation is ambiguous",
+          "next": "review",
+          "reason": "Do not guess how several policies combined."
+        }
+      ]
+    },
+    "nonpolicy": {
+      "type": "outcome",
+      "title": "Investigate the sign-in error beyond Conditional Access",
+      "explanation": "A failed sign-in without an enforced CA failure may involve credentials, account state, application, token or other authentication issues.",
+      "evidenceNeeded": [
+        "AADSTS code, failure reason, authentication details, resource, client app"
+      ],
+      "validation": [
+        "Retest after a documented, approved correction and compare event outcomes."
+      ],
+      "escalation": "Escalate to the identity/application owner with sanitized sign-in information.",
+      "ticketSummary": "Sign-in failed; matching event did not show an enforced Conditional Access failure.",
+      "nextSteps": [
+        "Use Microsoft sign-in diagnostics and check the actual error code."
+      ]
+    },
+    "missing": {
+      "type": "outcome",
+      "title": "Insufficient sign-in log evidence",
+      "explanation": "Policy changes are not justified without a matching event and its evaluation outcome.",
+      "evidenceNeeded": [
+        "Correlation ID, UTC timestamp, app/resource, affected scope, sign-in logging permissions"
+      ],
+      "validation": [
+        "Find an attributable event before selecting a remedy."
+      ],
+      "escalation": "Request Reports Reader-equivalent access or escalate to the identity team.",
+      "ticketSummary": "Unable to correlate reported sign-in failure to a specific Entra sign-in log event.",
+      "nextSteps": [
+        "Ask for precise event details; check service status and logging retention."
+      ]
+    },
+    "device": {
+      "type": "outcome",
+      "title": "Device grant control is failing",
+      "explanation": "Confirm whether the policy targets this user/app and whether the device state is accurately reported.",
+      "evidenceNeeded": [
+        "Policy grants, device record, compliance assessment, supported platform/client info"
+      ],
+      "validation": [
+        "Retest from an approved compliant device and verify policy success."
+      ],
+      "escalation": "Escalate mismatched device posture to Intune/identity admins; do not bypass policy.",
+      "ticketSummary": "CA enforced grant control was unmet because recorded device state did not satisfy conditions.",
+      "nextSteps": [
+        "Review compliance posture and conditional-access policy scope in a controlled change process."
+      ]
+    },
+    "auth": {
+      "type": "outcome",
+      "title": "Authentication requirement is unmet",
+      "explanation": "Review required methods and authentication details before making enrollment or policy changes.",
+      "evidenceNeeded": [
+        "Authentication Details, registration status, authentication strength, policy condition"
+      ],
+      "validation": [
+        "Use an authorized method and confirm a succeeding sign-in event."
+      ],
+      "escalation": "Escalate missing methods or token failures to identity admins with event IDs.",
+      "ticketSummary": "Enforced CA authentication requirement was not satisfied in observed sign-in event.",
+      "nextSteps": [
+        "Check authentication methods registration, policies and supported client flows."
+      ]
+    },
+    "review": {
+      "type": "outcome",
+      "title": "Conditional Access needs cross-policy evaluation",
+      "explanation": "Multiple policies and resource dependencies can make the final outcome less obvious.",
+      "evidenceNeeded": [
+        "All applied policies, target resources, report-only vs enforced results and What If evaluation"
+      ],
+      "validation": [
+        "Confirm the hypothesis through a controlled test and event-by-event comparison."
+      ],
+      "escalation": "Escalate to Conditional Access administrators for reviewed analysis.",
+      "ticketSummary": "The observed block likely involves CA, but a specific failing grant control is unconfirmed.",
+      "nextSteps": [
+        "Use What If and inspect audiences/resource dependencies before changing any policy."
+      ]
+    }
+  }
+}

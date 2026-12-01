@@ -1,0 +1,22 @@
+name: Technical content correction
+about: Report outdated guidance or unsupported assumptions
+labels: [content, needs-review]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: Scenario or module ID
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What is inaccurate or outdated?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Current official Microsoft documentation URL(s)
+    validations:
+      required: true

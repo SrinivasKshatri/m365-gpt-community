@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "exchange-hybrid-relay-denied",
+  "title": "554 5.7.1: External mail rejected in hybrid Exchange",
+  "track": "Exchange & Hybrid",
+  "level": "Advanced",
+  "reviewedOn": "2026-11-05",
+  "summary": "Find where an external relay denial occurs without changing connectors or transport rules.",
+  "prerequisites": [
+    "Read-only access to message tracing or on-premises message tracking as appropriate",
+    "A sanitized NDR with original sending/receiving system, time and recipient domain"
+  ],
+  "sourceDocs": [
+    "https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/connectors",
+    "https://learn.microsoft.com/en-us/exchange/mail-flow/transport-logs/message-tracking"
+  ],
+  "startNode": "scope",
+  "nodes": {
+    "scope": {
+      "type": "question",
+      "title": "First, who is affected?",
+      "prompt": "Use a sanitized NDR and compare delivery to internal and external recipients.",
+      "safeCheck": "Check affected sender/recipient patterns and whether the same error appears from all senders.",
+      "options": [
+        {
+          "label": "Only one sender or sender group",
+          "next": "single",
+          "reason": "Narrow scope suggests an individual route, restriction or sender-specific rule."
+        },
+        {
+          "label": "Most or all senders",
+          "next": "all",
+          "reason": "Broad impact points toward a shared connector, route or receiving system."
+        },
+        {
+          "label": "Scope is unclear",
+          "next": "unknown",
+          "reason": "Do not choose a remediation until the impact is measurable."
+        }
+      ]
+    },
+    "single": {
+      "type": "question",
+      "title": "Is the rejection generated inside your organization?",
+      "prompt": "Read the generating-server field and enhanced status text, not merely the text “relay denied.”",
+      "safeCheck": "Inspect NDR generating server plus message trace / Get-MessageTrackingLog where permitted. Read-only examples are documented, not executed.",
+      "options": [
+        {
+          "label": "Rejection is from a destination or third-party smart host",
+          "next": "external",
+          "reason": "Recipient-side policies or a smart host may be the rejection point."
+        },
+        {
+          "label": "Rejection is from an on-premises or cloud transport hop",
+          "next": "internal",
+          "reason": "Investigate sender routing and accepted-domain/connector scope."
+        },
+        {
+          "label": "Cannot determine origin",
+          "next": "trace",
+          "reason": "Evidence is insufficient to attribute the rejection."
+        }
+      ]
+    },
+    "all": {
+      "type": "question",
+      "title": "At which hop is rejection observed?",
+      "prompt": "Identify the earliest failure in the actual message path.",
+      "safeCheck": "Review EAC message trace and, for on-premises mailboxes, transport message tracking; do not modify connectors.",
+      "options": [
+        {
+          "label": "Outbound smart host or target server refuses the message",
+          "next": "external",
+          "reason": "The reported SMTP rejection occurred at a remote delivery boundary."
+        },
+        {
+          "label": "Your Exchange transport or connector rejects it",
+          "next": "internal",
+          "reason": "A local routing or connector configuration is a candidate."
+        },
+        {
+          "label": "No reliable trace or NDR information yet",
+          "next": "trace",
+          "reason": "Collect a reproducible sample before concluding root cause."
+        }
+      ]
+    },
+    "unknown": {
+      "type": "outcome",
+      "title": "Scope and failure origin not yet established",
+      "explanation": "Avoid guessing relay configuration from a single error string.",
+      "evidenceNeeded": [
+        "Sanitized full NDR, affected senders/recipients, UTC timestamp, message ID, message trace"
+      ],
+      "validation": [
+        "Reproduce one safe test message and confirm the path and scope."
+      ],
+      "escalation": "Escalate to the mail-flow/transport team with the NDR and trace IDs.",
+      "ticketSummary": "Unconfirmed relay denial: impact scope and rejecting host not yet established.",
+      "nextSteps": [
+        "Compare a working delivery with a failed delivery before changing settings."
+      ]
+    },
+    "external": {
+      "type": "outcome",
+      "title": "Remote SMTP boundary is the lead hypothesis",
+      "explanation": "A third-party smart host or receiving system reported rejection. This alone does not prove their configuration is wrong.",
+      "evidenceNeeded": [
+        "Exact SMTP response, rejecting hostname, connector route, sender/recipient domain and DNS records"
+      ],
+      "validation": [
+        "Repeat a controlled test and verify acknowledgment at each hop."
+      ],
+      "escalation": "Coordinate with smart-host or recipient administrators and provide sanitized trace evidence.",
+      "ticketSummary": "External SMTP boundary returned relay denial; ownership and policy still require confirmation.",
+      "nextSteps": [
+        "Inspect destination requirements, permitted relay addresses and route selection with system owners."
+      ]
+    },
+    "internal": {
+      "type": "outcome",
+      "title": "Internal routing or connector scope needs review",
+      "explanation": "The observed rejection originated at a transport hop controlled by the organization. Do not change connector permissions based on the code alone.",
+      "evidenceNeeded": [
+        "Send connector selection, accepted-domain scope, remote endpoint, server logs and policy matches"
+      ],
+      "validation": [
+        "After approved configuration review, confirm the appropriate mail path works for a controlled sample."
+      ],
+      "escalation": "Escalate to the Exchange transport owner for change-controlled investigation.",
+      "ticketSummary": "Observed relay rejection within controlled transport path; connector/routing hypothesis pending evidence.",
+      "nextSteps": [
+        "Compare successful vs failed connector selection and review recent approved configuration changes."
+      ]
+    },
+    "trace": {
+      "type": "outcome",
+      "title": "Insufficient transport evidence",
+      "explanation": "A useful diagnosis requires the actual generating system and an attributable trace.",
+      "evidenceNeeded": [
+        "Original sanitized NDR, timestamps with zone, NetworkMessageId or message ID, transport logs"
+      ],
+      "validation": [
+        "Correlate one end-to-end message path before selecting a remediation."
+      ],
+      "escalation": "Request message tracking data from the relevant Exchange or gateway administrator.",
+      "ticketSummary": "Relay denial reported but root cause undetermined because routing evidence is incomplete.",
+      "nextSteps": [
+        "Collect a controlled sample and correlate cloud and on-premises transport events."
+      ]
+    }
+  }
+}

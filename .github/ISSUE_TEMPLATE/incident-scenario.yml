@@ -1,0 +1,45 @@
+name: New troubleshooting scenario
+about: Propose a sanitized, reproducible support incident
+labels: [scenario, triage]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not paste real usernames, domains, log files, tokens, case IDs, customer names, or sensitive data. Replace with fictional values."
+  - type: input
+    id: title
+    attributes:
+      label: Scenario title
+      placeholder: "Exchange hybrid: 554 relay denied to external recipients"
+    validations:
+      required: true
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - Exchange and Hybrid
+        - Entra ID and Security
+        - M365 Migrations
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: sanitized
+    attributes:
+      label: Sanitized symptoms and environment
+      description: Fictional data only
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Read-only checks, interpretations and official references
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety confirmation
+      options:
+        - label: All identifying data and credentials were removed
+          required: true

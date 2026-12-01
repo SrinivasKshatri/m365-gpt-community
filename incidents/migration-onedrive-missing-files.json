@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": "migration-onedrive-missing-files",
+  "title": "Missing files after cross-tenant OneDrive migration",
+  "track": "M365 Migrations",
+  "level": "Advanced",
+  "reviewedOn": "2026-11-05",
+  "summary": "Distinguish native cross-tenant moves from third-party migration copies before checking missing target items.",
+  "prerequisites": [
+    "Sanitized source/target identity mappings",
+    "Migration product and job reports",
+    "Permission to inspect metadata and user-reported examples"
+  ],
+  "sourceDocs": [
+    "https://learn.microsoft.com/en-us/microsoft-365/enterprise/cross-tenant-onedrive-migration-faqs",
+    "https://learn.microsoft.com/en-us/sharepointmigration/cross-tenant-onedrive-migration"
+  ],
+  "startNode": "method",
+  "nodes": {
+    "method": {
+      "type": "question",
+      "title": "What migration mechanism was used?",
+      "prompt": "The same symptom has different implications for native move and third-party sync/copy.",
+      "safeCheck": "Check migration project/tool type, job identifier and user mapping; no destructive re-runs.",
+      "options": [
+        {
+          "label": "Microsoft native cross-tenant OneDrive move",
+          "next": "native",
+          "reason": "Native move has destination preconditions and different failure semantics."
+        },
+        {
+          "label": "Third-party copy or incremental sync",
+          "next": "thirdparty",
+          "reason": "Copy tools may create items over multiple passes and report nonfinal counts."
+        },
+        {
+          "label": "Unknown or mixed process",
+          "next": "unknown",
+          "reason": "Identify the authoritative migration method before interpreting numbers."
+        }
+      ]
+    },
+    "native": {
+      "type": "question",
+      "title": "Was the target OneDrive already provisioned?",
+      "prompt": "Native cross-tenant move has a target OneDrive preexistence restriction.",
+      "safeCheck": "Review target-site state and native migration reports without provisioning or removing a site.",
+      "options": [
+        {
+          "label": "Yes, pre-existing target OneDrive",
+          "next": "preexisting",
+          "reason": "This is a documented blocking condition for native move."
+        },
+        {
+          "label": "No, target was empty or never provisioned",
+          "next": "nativecheck",
+          "reason": "Look at native job state and logged failures rather than presuming site conflict."
+        },
+        {
+          "label": "Cannot confirm",
+          "next": "unknown",
+          "reason": "The target state must be established before applying migration-specific fixes."
+        }
+      ]
+    },
+    "thirdparty": {
+      "type": "question",
+      "title": "Are job status and item counts final?",
+      "prompt": "A partial migration percentage is not proof of data loss.",
+      "safeCheck": "Compare timestamped job status, warning categories, source/target inventory and exclusions.",
+      "options": [
+        {
+          "label": "Job is running or delta sync pending",
+          "next": "pending",
+          "reason": "Counts can shift as tools rescan and reconcile."
+        },
+        {
+          "label": "Completed with errors or exclusions",
+          "next": "exceptions",
+          "reason": "Investigate classified skipped/failed items and mapping."
+        },
+        {
+          "label": "Completed successfully but user cannot see files",
+          "next": "visibility",
+          "reason": "Check destination path, identity, visibility and permissions."
+        }
+      ]
+    },
+    "preexisting": {
+      "type": "outcome",
+      "title": "Native move target prerequisite likely violated",
+      "explanation": "For Microsoft native OneDrive cross-tenant move, the destination cannot already have a pre-existing OneDrive site for that user. Confirm product/version-specific requirements before taking action.",
+      "evidenceNeeded": [
+        "Target-site metadata, job failure code, migration plan and preflight report"
+      ],
+      "validation": [
+        "Validate a corrected plan using approved nonproduction test identities."
+      ],
+      "escalation": "Escalate to migration lead; do not delete a target OneDrive automatically.",
+      "ticketSummary": "Native migration appears blocked by a pre-existing target site; verification pending job evidence.",
+      "nextSteps": [
+        "Review native migration prerequisites and plan an approved recovery path."
+      ]
+    },
+    "nativecheck": {
+      "type": "outcome",
+      "title": "Inspect native move job evidence",
+      "explanation": "Absence of a pre-created site does not guarantee job success.",
+      "evidenceNeeded": [
+        "Migration job report, target identity state, license, source site status and permissions"
+      ],
+      "validation": [
+        "Verify the job reaches completion and sample items resolve under the intended account."
+      ],
+      "escalation": "Escalate according to the specific native job error.",
+      "ticketSummary": "Native OneDrive move missing files; cause to determine from job evidence.",
+      "nextSteps": [
+        "Check documented preflight requirements and item-level errors."
+      ]
+    },
+    "pending": {
+      "type": "outcome",
+      "title": "Migration not yet final",
+      "explanation": "Do not compare in-progress target counts with a complete source inventory as a final result.",
+      "evidenceNeeded": [
+        "Current phase, delta schedule, exclusions, timestamps, source vs target inventory"
+      ],
+      "validation": [
+        "After a completed and reconciled run, confirm missing samples and metadata."
+      ],
+      "escalation": "Escalate only if progress stops or item-level failures occur.",
+      "ticketSummary": "Third-party OneDrive copy/sync job incomplete; missing-item status not yet final.",
+      "nextSteps": [
+        "Monitor the job and prepare a non-destructive reconciliation report."
+      ]
+    },
+    "exceptions": {
+      "type": "outcome",
+      "title": "Investigate classified skipped or failed items",
+      "explanation": "Errors can arise from unsupported file names, permissions, limits, mappings, or tool-specific constraints.",
+      "evidenceNeeded": [
+        "Redacted error list, per-item paths, mapping table, tool version and vendor guidance"
+      ],
+      "validation": [
+        "Reconcile a controlled set of items after vendor-supported corrective steps."
+      ],
+      "escalation": "Escalate product-specific failures to migration vendor or platform team.",
+      "ticketSummary": "Completed third-party migration has reported item exceptions; root causes are item-specific.",
+      "nextSteps": [
+        "Group exception categories and verify mapping before approved retries."
+      ]
+    },
+    "visibility": {
+      "type": "outcome",
+      "title": "Investigate target visibility and identity",
+      "explanation": "A completed job does not guarantee the user is looking at the right account/site/folder or can access the copied content.",
+      "evidenceNeeded": [
+        "Destination path, account mapping, SharePoint permissions, browser URL, sample item metadata"
+      ],
+      "validation": [
+        "Verify sample files with intended account and permitted access."
+      ],
+      "escalation": "Escalate authorization or destination mapping anomalies to site and identity owners.",
+      "ticketSummary": "Job completed but user reports missing files; visibility/mapping under investigation.",
+      "nextSteps": [
+        "Compare destination inventory against the correct target identity and path."
+      ]
+    },
+    "unknown": {
+      "type": "outcome",
+      "title": "Confirm the actual migration workflow",
+      "explanation": "Avoid acting on a generic percentage until you can identify the migration mechanism and its job semantics.",
+      "evidenceNeeded": [
+        "Product name/version, run ID, source/target identities, job logs and migration phases"
+      ],
+      "validation": [
+        "Reconstruct the real path and confirm authoritative counts."
+      ],
+      "escalation": "Escalate to the migration project owner for verified runbook.",
+      "ticketSummary": "Missing OneDrive items reported; migration method or prerequisites are not yet known.",
+      "nextSteps": [
+        "Record the mechanism and phase before changing any data or retries."
+      ]
+    }
+  }
+}

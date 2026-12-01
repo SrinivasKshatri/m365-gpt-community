@@ -1,0 +1,43 @@
+/* Offline interaction smoke test using a minimal DOM harness; not a substitute for browser accessibility QA. */
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=join(dirname(fileURLToPath(import.meta.url)),'..');
+const listeners=new Map();
+const elements=new Map();
+for(const id of ['case-count','case-list','case-intro','case-step','case-trail']){
+  elements.set(id, {innerHTML:'',textContent:'',scrollIntoView(){},addEventListener(type,fn){listeners.set(`${id}:${type}`,fn);}});
+}
+let capturedBlob=null;
+const document={getElementById(id){return elements.get(id)||null;},createElement(){return {href:'',download:'',click(){},remove(){}};},body:{appendChild(){}}};
+const context={window:{},document,Blob,Date,URL:{createObjectURL(blob){capturedBlob=blob;return 'blob:test';},revokeObjectURL(){}},setTimeout(){},console};
+runInNewContext(readFileSync(join(root,'guided/cases.js'),'utf-8'),context);
+runInNewContext(readFileSync(join(root,'guided/engine.js'),'utf-8'),context);
+const get=id=>elements.get(id).innerHTML;
+const fire=(id,type,button)=>listeners.get(`${id}:${type}`)({target:{closest(){return button;},id:button?.id||'',value:button?.value||''}});
+const option=i=>({dataset:{option:String(i)},hasAttribute(name){return name==='data-option';}});
+const action=key=>({dataset:{action:key},hasAttribute(){return false;}});
+assert.equal(context.window.M365_GUIDED_CASES.length,3);
+assert.match(get('case-list'),/Exchange &amp; Hybrid/);
+assert.match(get('case-intro'),/554 5\.7\.1/);
+assert.match(get('case-step'),/First, who is affected/);
+fire('case-step','click',option(0));
+assert.match(get('case-trail'),/Evidence and decisions recorded/);
+assert.doesNotMatch(get('case-step'),/First, who is affected/);
+for(let i=0;i<8&&!get('case-step').includes('INVESTIGATION OUTCOME');i++)fire('case-step','click',option(0));
+assert.match(get('case-step'),/INVESTIGATION OUTCOME/);
+fire('case-step','input',{id:'incident-notes',value:'Synthetic gateway rejected mail.'});
+fire('case-step','click',action('export'));
+assert.ok(capturedBlob,'Markdown export should create a browser blob');
+const markdown=await capturedBlob.text();
+assert.match(markdown,/Synthetic gateway rejected mail/);
+assert.match(markdown,/No production tenant evidence was retrieved/);
+assert.match(markdown,/Official documentation/);
+fire('case-step','click',action('back'));
+assert.doesNotMatch(get('case-step'),/INVESTIGATION OUTCOME/);
+fire('case-list','click',{dataset:{case:'entra-conditional-access-block'}});
+assert.match(get('case-intro'),/Conditional Access/);
+assert.doesNotMatch(get('case-trail'),/gateway rejected/);
+console.log('Guided engine offline interaction checks passed: branch, back, switch, export, notes.');

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091322">
+  <meta name="description" content="Evidence-based Microsoft 365 guided troubleshooting and incident notes. Free, offline-capable and without tenant access.">
+  <title>Guided Incidents | M365 GPT</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./workflow.css">
+</head>
+<body>
+  <a href="#workflow" class="skip-link">Skip to incident workflow</a>
+  <div class="guided-app">
+    <header class="guided-header">
+      <a class="guided-logo" href="../index.html"><span class="brand-mark" aria-hidden="true">⬡</span><span><strong>M365 GPT</strong><small>COMMUNITY EDITION</small></span></a>
+      <nav class="guided-head-links" aria-label="Site navigation"><a href="../index.html">← Academy</a><a href="../index.html">Support library</a><a href="https://github.com/new" target="_blank" rel="noopener noreferrer" title="Create a new GitHub repository for the source code">Publish on GitHub ↗</a></nav>
+    </header>
+    <main id="workflow" class="guided-main" tabindex="-1">
+      <div class="guided-hero"><div><div class="eyebrow">OPEN SOURCE · CURATED DECISION TREES</div><h1>Guided incident <span>investigation.</span></h1><p>Follow the evidence. Every branch explains what to check, why it matters, and when to escalate. No tenant connection or paid AI required.</p></div><span class="guided-status">● SAFE SIMULATION</span></div>
+      <div class="guided-layout">
+        <aside class="guided-list" aria-labelledby="cases-heading">
+          <div class="guided-list-heading"><h2 id="cases-heading">Incident library</h2><span id="case-count" class="count">3 cases</span></div>
+          <div id="case-list" role="list" aria-label="Available troubleshooting incidents"></div>
+          <div class="guided-aside-note"><strong>Privacy first</strong><p>This is a local browser exercise. Notes are not uploaded or stored by the site. Do not paste real tenant data, tokens or customer details.</p></div>
+        </aside>
+        <section class="guided-workspace" aria-labelledby="current-title">
+          <div id="case-intro"></div>
+          <div id="case-step" class="guided-step" aria-live="polite"></div>
+          <div id="case-trail"></div>
+        </section>
+      </div>
+      <section class="guided-bottom" aria-labelledby="safety-heading"><div><h2 id="safety-heading">Designed for production-safe learning</h2><p>These workflows illustrate investigative reasoning using synthetic scenarios. They cannot inspect your tenant, verify the current service state, run PowerShell, or make live changes. Always check your organization's controls and the official documentation before acting.</p></div><a href="../SECURITY.md">Project security policy →</a></section>
+    </main>
+    <footer class="guided-footer">M365 GPT community · Apache-2.0 · Independent project, not affiliated with Microsoft · No login, cookies or API keys required</footer>
+  </div>
+  <script src="cases.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>

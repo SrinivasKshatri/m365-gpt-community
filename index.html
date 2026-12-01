@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080f1f">
+  <meta name="description" content="M365 GPT: Microsoft 365 support playbooks, guided labs, security learning and interview practice.">
+  <title>M365 GPT — Support & Learning Academy</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <div class="brand"><span class="brand-mark">⬡</span><div><strong>M365 GPT</strong><small>SUPPORT & ACADEMY</small></div></div>
+    <p class="nav-label">WORKSPACE</p>
+    <nav id="desktop-nav">
+      <button class="nav-item active" data-action="navigate" data-screen="home"><span>◫</span> Overview</button>
+      <button class="nav-item" data-action="navigate" data-screen="support"><span>✦</span> AI Support Desk</button>
+      <a class="nav-item guided-nav-entry" href="guided/index.html"><span>⌁</span> Guided Incidents</a>
+      <button class="nav-item" data-action="navigate" data-screen="academy"><span>▤</span> Learning Academy</button>
+      <button class="nav-item" data-action="navigate" data-screen="labs"><span>⌘</span> Hands-on Labs</button>
+      <button class="nav-item" data-action="navigate" data-screen="interview"><span>◉</span> Interview Coach</button>
+      <button class="nav-item" data-action="navigate" data-screen="scripts"><span>﹥_</span> Script Library</button>
+      <button class="nav-item" data-action="navigate" data-screen="catalog"><span>☷</span> Service Catalog</button>
+    </nav>
+    <div class="side-bottom"><div class="safety-chip">● DEMO • NO LIVE TENANT ACCESS</div><p>Safe by design. Read-only examples and simulated labs.</p><a href="https://learn.microsoft.com/en-us/microsoft-365/" rel="noopener noreferrer" target="_blank">Microsoft Learn ↗</a></div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar"><div class="mobile-brand">⬡ <strong>M365 GPT</strong></div><div class="breadcrumbs">WORKSPACE <span>/</span> <span id="breadcrumb">OVERVIEW</span></div><div class="header-right"><span class="status-dot"></span> KNOWLEDGE ENGINE READY <span class="avatar">M</span></div></header>
+    <main id="main" tabindex="-1"><p class="loading">Loading learning console…</p></main>
+    <footer class="footer">M365 GPT v0.1 · Independent educational prototype · Not affiliated with Microsoft · Do not paste real tenant secrets</footer>
+  </div>
+</div>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <button data-action="navigate" data-screen="home">⌂<span>Home</span></button>
+  <button data-action="navigate" data-screen="support">✦<span>Support</span></button>
+  <a class="guided-mobile-link" href="guided/index.html">⌁<span>Guided</span></a>
+  <button data-action="navigate" data-screen="academy">▤<span>Learn</span></button>
+  <button data-action="navigate" data-screen="labs">⌘<span>Labs</span></button>
+  <button data-action="navigate" data-screen="interview">◉<span>Interview</span></button>
+  <button data-action="navigate" data-screen="scripts">﹥_<span>Scripts</span></button>
+  <button data-action="navigate" data-screen="catalog">☷<span>Catalog</span></button>
+</nav>
+<div id="toast" aria-live="polite" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
